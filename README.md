@@ -71,8 +71,7 @@ export MODEL_CHECKPOINT=/full/path/to/colorization_best.pth
 
 Relative checkpoint paths resolve from this project directory. Use only trusted
 checkpoints: the existing model loader uses `torch.load(..., weights_only=False)`.
-The launcher overrides the backend's legacy Windows checkpoint setting in memory;
-it does not change the backend or model implementation.
+The backend reads the same `MODEL_CHECKPOINT` variable when started another way.
 
 ### 3) Check and start
 
@@ -100,10 +99,20 @@ are still needed because ML modules are imported unconditionally. A passing
 or model dependencies are downloaded by either launcher.
 
 ## Default seeded admin
-If the database is empty, the app seeds:
+If the database is empty, the app seeds an admin account:
 
-- Email: `admin@example.com`
-- Password: `admin123`
+- Email: `admin@example.com` (or `ADMIN_EMAIL`)
+- Password: `admin123` (or `ADMIN_PASSWORD`; always set it outside local development)
+
+## Tests
+
+```bash
+.venv/bin/python -m pip install -r backend/requirements-dev.txt
+.venv/bin/python -m pytest
+```
+
+The tests run without a trained checkpoint (the grayscale fallback model is used) and use a
+temporary SQLite database. CI runs them on every push.
 
 ## Notes
 - SQLite is used by default after native dependencies are installed; local data is stored in the ignored `backend/instance/` directory.

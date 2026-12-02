@@ -41,8 +41,8 @@ def main():
               ("present (not validated)." if has_checkpoint else "missing."))
         return 0 if has_checkpoint else 1
 
-    # Config currently contains a Windows-specific path and does not read this env var.
-    # Override only for this entry point, before backend.app creates its global app.
+    # Use the resolved path (relative paths are taken from the project directory), before
+    # backend.app creates its global app.
     from backend.config import Config
     Config.MODEL_CHECKPOINT = str(checkpoint)
     from backend.app import app

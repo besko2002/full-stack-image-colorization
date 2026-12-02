@@ -22,6 +22,7 @@ class Config:
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB
     ORIGINALS_DIR = ORIGINALS_DIR
     OUTPUTS_DIR = OUTPUTS_DIR
-    MODEL_CHECKPOINT = r"C:\models\colorization_best.pth"
+    # Trained checkpoint (not in the repository); without it the app returns a grayscale fallback.
+    MODEL_CHECKPOINT = os.environ.get('MODEL_CHECKPOINT', os.path.join(BASE_DIR, 'colorization_best.pth'))
     MODEL_DEVICE = os.environ.get('MODEL_DEVICE', 'cpu')
     FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, '..', 'frontend'))

@@ -54,8 +54,13 @@ def create_app():
 
 def _ensure_admin_seed():
     if User.query.count() == 0:
-        admin = User(name='Admin User', email='admin@example.com', role='admin')
-        admin.set_password('admin123')
+        admin = User(
+            name='Admin User',
+            email=os.environ.get('ADMIN_EMAIL', 'admin@example.com'),
+            role='admin',
+        )
+        # The default is for local development only; set ADMIN_PASSWORD anywhere else.
+        admin.set_password(os.environ.get('ADMIN_PASSWORD', 'admin123'))
         db.session.add(admin)
         db.session.commit()
 
@@ -63,4 +68,10 @@ def _ensure_admin_seed():
 app = create_app()
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # Loopback and no debugger by default: the Werkzeug debugger runs arbitrary code for anyone
+    # who can reach it, so it is only ever switched on explicitly (FLASK_DEBUG=1) on a local machine.
+    app.run(
+        host=os.environ.get('HOST', '127.0.0.1'),
+        port=int(os.environ.get('PORT', '5000')),
+        debug=os.environ.get('FLASK_DEBUG') == '1',
+    )
